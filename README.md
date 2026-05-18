@@ -138,6 +138,8 @@ pr-review-harness/
   hud.ts                     live TUI widget + details + log overlays
   renderer.ts                writes REPORT.md
   _test-hud.ts               visual test harness for the HUD
+  doctrine/
+    SKILL.md                 vendored review doctrine (default source of truth)
   _lib/
     doctrine.ts              parses SKILL.md, exposes lenses + ignore-buckets
     manifest.ts              shared TypeScript types
@@ -148,22 +150,36 @@ pr-review-harness/
     diff-slice.ts            extract per-file diff hunks from rawDiff
     worktree.ts              isolated checkout for the PR head
     subagent.ts              forked-session helper
-    indexer.py               Python AST + jedi script invoked from exec()
+    indexer.py               Python AST script invoked from exec()
 ```
 
 ## Usage
 
-The harness is loaded as a pi extension. The doctrine path is set in `_lib/doctrine.ts`; point it at your project's `SKILL.md` for reviewing pull requests.
+The harness is loaded as a pi extension. A copy of the review doctrine ships at `doctrine/SKILL.md` and is used by default. To point at your own project's doctrine instead, set `REVIEW_DOCTRINE_PATH` to its absolute path before launching pi.
 
 ```
+# Default: uses the vendored doctrine/SKILL.md
 pi -e /path/to/pr-review-harness/review-pr.ts
+
+# Or override with your project's SKILL.md:
+REVIEW_DOCTRINE_PATH=/path/to/your/project/.claude/skills/reviewing-pull-requests/SKILL.md \
+  pi -e /path/to/pr-review-harness/review-pr.ts
+
 # then inside pi:
 /review-pr 229
 /review-pr https://github.com/owner/repo/pull/229
 /review-pr owner/repo#229
 ```
 
+If the resolved doctrine file does not exist, the harness refuses to register `/review-pr` rather than falling back to a generic reviewer.
+
 Artifacts and the final report are written to `~/.pi/agent/runs/pr-<num>/`. The live TUI widget cycles via `ctrl+shift+v` (or `/review-view`); details and log overlays via `ctrl+shift+d` and `ctrl+shift+g` (or `/review-details`, `/review-log`).
+
+### Requirements
+
+- [pi](https://earendil.works) installed globally (`@earendil-works/pi-coding-agent`); the bundle imports pi's TS APIs at runtime.
+- `gh` CLI authenticated to read the target repo.
+- Python 3 for `_lib/indexer.py` (stdlib only, no third-party packages).
 
 ## Status and scope
 
