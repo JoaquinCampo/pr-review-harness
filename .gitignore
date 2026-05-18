@@ -1,0 +1,12 @@
+.DS_Store
+node_modules/
+*.log
+
+# Local review run outputs (artifacts written under ~/.pi/agent/runs/pr-<num>/)
+runs/
+.pi/runs/
+
+# Editor scratch
+.vscode/
+.idea/
+*.swp
