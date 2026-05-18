@@ -1,8 +1,11 @@
 import { readFileSync, existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { LensName } from "./manifest.ts";
 
-const DEFAULT_SKILL_PATH =
-	"/Users/joaquincamponario/Documents/Pento/parsan/backend-parsanai/.claude/skills/reviewing-pull-requests/SKILL.md";
+const HERE = dirname(fileURLToPath(import.meta.url));
+const VENDORED_SKILL_PATH = resolve(HERE, "..", "doctrine", "SKILL.md");
+const DEFAULT_SKILL_PATH = process.env.REVIEW_DOCTRINE_PATH ?? VENDORED_SKILL_PATH;
 
 export interface Doctrine {
 	source: string;
